@@ -67,16 +67,21 @@ input[type=password]{direction:ltr;text-align:left}
 .keyrow .btn{padding:8px 14px;min-height:0}
 .small{font-size:13px;color:var(--mute);margin:2px 0 0}
 .ai{background:var(--bg);border-inline-start:4px solid var(--gold);border-radius:12px;padding:14px 18px;margin:0 0 18px;white-space:pre-wrap;font-size:17px;line-height:1.7}
-.ai.wait{color:var(--mute)}
+select{font:16px Rubik,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+.liveText{max-width:100%;font-size:15px;color:var(--mute);margin:0;min-height:1.6em;overflow-wrap:anywhere}
+.recap h3{font:400 19px/1.2 "Secular One",Rubik,sans-serif;margin:6px 0 8px}
+ul.said li span{overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--mute);margin:0 0 14px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>מה פספסתי?</h1>
-  <p class="lead">לוחצים כשקמים מהסרט. האפליקציה מקשיבה למוזיקה, לקולות ולרעשי הרקע, וכשחוזרים מקבלים סיכום: מה נשמע, מתי, ומה זה כנראה אומר על הסצנה.</p>
+  <p class="lead">לוחצים כשקמים מהסרט. האפליקציה מקשיבה לדיאלוג, למוזיקה ולרעשי הרקע, וכשחוזרים מקבלים סיכום: מה נאמר, מה נשמע ומתי. להסבר כתוב, מעתיקים לשיחה עם Claude.</p>
 
   <div class="setup">
     <label>שם הסרט (לא חובה)<input id="movie" placeholder="למשל: היורש" autocomplete="off"></label>
+    <label>שפת הדיבור בסרט (לתמלול)<select id="lang"><option value="en-US">אנגלית</option><option value="he-IL">עברית</option><option value="">בלי תמלול</option></select></label>
   </div>
 
   <section class="stage">
@@ -87,7 +92,8 @@ input[type=password]{direction:ltr;text-align:left}
     <div class="timer" id="timer" hidden>00:00</div>
     <div class="meter" id="meter" hidden><i id="lvl"></i></div>
     <div class="now" id="now" hidden></div>
-    <p class="hint" id="hint">השאר את המכשיר ליד הרמקול. המסך יישאר דלוק בזמן ההקשבה. כל הזיהוי קורה במכשיר שלך, שום הקלטה לא נשלחת לשום מקום.</p>
+    <p class="liveText" id="liveText" hidden></p>
+    <p class="hint" id="hint">השאר את המכשיר ליד הרמקול. המסך יישאר דלוק בזמן ההקשבה. זיהוי הצלילים קורה במכשיר שלך. התמלול נעשה דרך שירות הדיבור של הדפדפן (ב-Chrome זה Google).</p>
   </section>
 
   <section class="recap" id="recap">
@@ -96,6 +102,7 @@ input[type=password]{direction:ltr;text-align:left}
     <p class="headline" id="headline"></p>
     <div id="timeline"></div>
     <ul class="hl" id="hl"></ul>
+    <div id="saidBox"><h3>מה נאמר</h3><p class="note" id="saidNote" hidden></p><ul class="hl said" id="said"></ul></div>
     <p class="guess" id="guess"></p>
     <div class="actions">
       <button class="btn primary" id="copy">העתק כדי לשאול את Claude</button>
@@ -208,7 +215,11 @@ function analyse(secs, total){
   return {segs, headline, hl, guess: "הניחוש שלי: " + g.join(" "), total};
 }
 
-function render(r, isDemo){
+function render(r, isDemo, lines, note){
+  lines = lines || [];
+  $("said").innerHTML = lines.map(l => `<li><b>${fmt(l.t)}</b><span>${esc(l.text)}</span></li>`).join("");
+  $("saidNote").hidden = !note && lines.length > 0;
+  $("saidNote").textContent = note || "לא נקלט דיבור ברור.";
   $("rTag").textContent = isDemo ? "דוגמה: כך ייראה הסיכום אחרי הפסקה" : "סיכום ההפסקה שלך";
   $("headline").textContent = r.headline;
   const T = Math.max(1, r.total);
@@ -225,6 +236,7 @@ function render(r, isDemo){
   $("guess").textContent = r.guess;
   $("copied").hidden = true; $("manualBox").hidden = true;
   lastText = [r.headline, ...r.hl.map(h => fmt(h.t)+" "+h.text), r.guess].join("\n");
+  if (lines.length) lastText += "\n\nמה נאמר (תמלול אוטומטי, יכולות להיות טעויות):\n" + lines.map(l => fmt(l.t)+" "+l.text).join("\n").slice(0, 8000);
 }
 let lastText = "";
 
@@ -242,7 +254,12 @@ let lastText = "";
     if (t===40) h.door = .5; if (t===41) h.door = .5;
     secs.push({t, hits:h, mood:m});
   }
-  render(analyse(secs, 200), true);
+  render(analyse(secs, 200), true, [
+    {t:12, text:"I told you not to come back here."},
+    {t:25, text:"They know where the money is. We have to leave tonight."},
+    {t:58, text:"Did you hear that?"},
+    {t:160, text:"Is everyone okay? Where's Daniel?"}
+  ]);
 })();
 
 $("copy").addEventListener("click", async () => {
@@ -296,6 +313,43 @@ function showNow(hits){
   $("now").innerHTML = now.map(([k]) => `<span class="chip" style="background:${COLOR[K[k][1]]}">${esc(K[k][0])}</span>`).join("");
 }
 
+// ---------- transcription (browser speech service) ----------
+let rec = null, said = [], interim = "", recNote = "", recFatal = false, restarts = 0;
+const REC_ERR = {"not-allowed":"הדפדפן לא אישר תמלול.","service-not-allowed":"שירות התמלול חסום בדפדפן הזה.","audio-capture":"המיקרופון תפוס, אז רק זיהוי הצלילים עבד.","language-not-supported":"השפה לא נתמכת לתמלול.","network":"אין חיבור לשירות התמלול."};
+function showLive(){
+  const last = said.slice(-2).map(l => l.text).join(" … ");
+  $("liveText").textContent = (last + (interim ? " " + interim : "")).slice(-220);
+}
+function startRec(){
+  said = []; interim = ""; recNote = ""; recFatal = false; restarts = 0; rec = null;
+  const lang = $("lang").value;
+  if (!lang) { recNote = "התמלול כבוי."; return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { recNote = "הדפדפן הזה לא תומך בתמלול. נסה ב-Chrome."; return; }
+  rec = new SR();
+  rec.lang = lang; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = e => {
+    interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const txt = e.results[i][0].transcript.trim();
+      if (!txt) continue;
+      if (e.results[i].isFinal) said.push({t: Math.floor((Date.now()-t0)/1000), text: txt});
+      else interim += " " + txt;
+    }
+    showLive();
+  };
+  rec.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    if (e.error === "network" && restarts < 5) return;
+    recFatal = true; recNote = REC_ERR[e.error] || ("התמלול נעצר (" + e.error + ").");
+  };
+  rec.onend = () => {
+    if (running && !recFatal && restarts++ < 500) setTimeout(() => { if (running) try { rec.start(); } catch {} }, 250);
+  };
+  try { rec.start(); $("liveText").hidden = false; $("liveText").textContent = "מקשיב לדיבור…"; }
+  catch { recNote = "לא הצלחתי להפעיל תמלול."; rec = null; }
+}
+
 async function start(){
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw {name:"NoApi"};
@@ -329,6 +383,7 @@ async function start(){
     }
   };
   src.connect(node); node.connect(ctx.destination);
+  startRec();
   try { wake = await navigator.wakeLock?.request("screen"); } catch {}
   $("mic").classList.add("on"); $("mic").setAttribute("aria-label","חזרתי, סכם");
   $("status").textContent = "מקשיב… לחץ כשחזרת";
@@ -336,21 +391,29 @@ async function start(){
   clearInterval(tick); tick = setInterval(()=>{ $("timer").textContent = fmt((Date.now()-t0)/1000); }, 500);
 }
 
-function stop(){
+async function stop(){
   running = false; clearInterval(tick);
+  $("mic").disabled = true;
+  $("status").textContent = "מסכם…";
+  if (rec) {
+    await new Promise(res => { rec.onend = res; try { rec.stop(); } catch { res(); } setTimeout(res, 1500); });
+    if (interim.trim()) said.push({t: Math.floor((Date.now()-t0)/1000), text: interim.trim()});
+  }
+  $("liveText").hidden = true;
+  $("mic").disabled = false;
   try { node.disconnect(); src.disconnect(); stream.getTracks().forEach(t=>t.stop()); ctx.close(); } catch {}
   try { wake?.release(); } catch {}
   $("mic").classList.remove("on"); $("mic").setAttribute("aria-label","התחל להקשיב");
   $("status").textContent = "יוצא שוב? לחץ כאן";
   $("timer").hidden = $("meter").hidden = $("now").hidden = true;
   const r = analyse(secs, Math.max(secs.length, 1));
-  render(r, false);
+  render(r, false, said, said.length ? (recNote ? recNote : "") : (recNote || "לא נקלט דיבור ברור. ייתכן שהמכשיר רחוק מהרמקול או שהשפה שנבחרה לא נכונה."));
   $("recap").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 $("mic").addEventListener("click", () => running ? stop() : start());
 document.addEventListener("visibilitychange", async () => { if (running && document.visibilityState === "visible") { try { wake = await navigator.wakeLock?.request("screen"); } catch {} } });
-window.__test = { analyse, render, get secs(){ return secs; } };
+window.__test = { analyse, render, get secs(){ return secs; }, get said(){ return said; } };
 </script>
 </body>
 </html>

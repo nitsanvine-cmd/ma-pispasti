@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מה פספסתי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a quiet companion for movie night
+   IDEA a cinema intermission card with a sound-engineer's track sheet
+   PICTURE a big record button while away; on return, a multi-lane timeline of what was heard
+   COLOUR theater black / paper cream, cinema red accent, lane colours for voice, music, action, ambience
+   TYPE Secular One display + Rubik text
+   LAYOUT one column: title, button stage, recap with timeline, highlights, copy */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#0e0c0b);--panel:light-dark(#fff,#1a1614);--ink:light-dark(#1b1614,#f3ead8);--mute:light-dark(#6d625a,#a89a88);--red:light-dark(#d1202b,#ff3b47);--gold:light-dark(#8a5a00,#f0c060);--line:light-dark(#e3d9c8,#2d2622);--voice:light-dark(#2f6fd6,#6aa2ff);--music:light-dark(#9b3fd1,#c58bff);--action:light-dark(#d1202b,#ff5a63);--amb:light-dark(#2e8b57,#5fd394)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:400 clamp(34px,6vw,48px)/1.05 "Secular One",Rubik,sans-serif;margin:0 0 8px}
+.lead{color:var(--mute);margin:0 0 22px;max-width:58ch}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px);display:grid;justify-items:center;gap:14px;text-align:center}
+.mic{width:min(190px,50vw);aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:var(--red);color:#fff;display:grid;place-items:center;position:relative;transition:transform .15s}
+.mic:disabled{opacity:.45;cursor:wait}
+.mic:hover:not(:disabled){transform:scale(1.03)}
+.mic:focus-visible{outline:4px solid var(--gold);outline-offset:4px}
+.mic svg{width:38%;height:38%}
+.mic.on{background:var(--ink);color:var(--bg)}
+.mic.on::before{content:"";position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--red);animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.mic.on::before{animation:none;opacity:.6}}
+.status{font:400 22px/1.2 "Secular One",Rubik,sans-serif;margin:0}
+.timer{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px}
+.meter{width:min(320px,100%);height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--red);transition:width .1s}
+.now{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:34px}
+.chip{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500;color:#fff;white-space:nowrap}
+.hint{font-size:14px;color:var(--mute);margin:0;max-width:52ch}
+.err{color:var(--red);font-size:15px;margin:0}
+.btn{font:500 16px Rubik,sans-serif;border-radius:999px;padding:11px 20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:44px}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.recap{margin-top:24px;border-radius:20px;border:2px solid var(--gold);background:var(--panel);padding:clamp(18px,4vw,30px)}
+.recap h2{font:400 26px/1.15 "Secular One",Rubik,sans-serif;margin:0 0 2px;color:var(--gold)}
+.tag{font-size:13px;color:var(--mute);margin:0 0 14px}
+.headline{font-size:19px;font-weight:500;margin:0 0 16px}
+.tl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;margin-bottom:6px}
+.tl .ln{font-size:14px;color:var(--mute);white-space:nowrap}
+.lane{position:relative;height:30px;background:var(--bg);border-radius:6px;overflow:hidden}
+.seg{position:absolute;top:3px;bottom:3px;border-radius:4px;color:#fff;font-size:12px;line-height:24px;padding-inline:5px;overflow:hidden;white-space:nowrap;min-width:4px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;margin:0 0 18px}
+.axis-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.axis-wrap .ln{visibility:hidden;font-size:14px;white-space:nowrap}
+ul.hl{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+ul.hl li{display:flex;gap:12px;align-items:baseline}
+ul.hl b{font-variant-numeric:tabular-nums;font-weight:500;color:var(--mute);min-width:3.2em}
+.guess{background:var(--bg);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.ok{color:var(--amb);font-size:14px;align-self:center}
+#copyText{width:100%;min-height:150px;margin-top:8px;font:15px/1.5 Rubik,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-bottom:18px}
+.setup label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+input{font:16px Rubik,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+input[type=password]{direction:ltr;text-align:left}
+.keyrow{display:flex;gap:8px}.keyrow input{flex:1}
+.keyrow .btn{padding:8px 14px;min-height:0}
+.small{font-size:13px;color:var(--mute);margin:2px 0 0}
+.ai{background:var(--bg);border-inline-start:4px solid var(--gold);border-radius:12px;padding:14px 18px;margin:0 0 18px;white-space:pre-wrap;font-size:17px;line-height:1.7}
+.ai.wait{color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>מה פספסתי?</h1>
+  <p class="lead">לוחצים כשקמים מהסרט. האפליקציה מקשיבה למוזיקה, לקולות ולרעשי הרקע, וכשחוזרים מקבלים סיכום: מה נשמע, מתי, ומה זה כנראה אומר על הסצנה.</p>
+
+  <div class="setup">
+    <label>שם הסרט (לא חובה)<input id="movie" placeholder="למשל: היורש" autocomplete="off"></label>
+  </div>
+
+  <section class="stage">
+    <button class="mic" id="mic" disabled aria-label="התחל להקשיב">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <p class="status" id="status">טוען את מזהה הצלילים…</p>
+    <div class="timer" id="timer" hidden>00:00</div>
+    <div class="meter" id="meter" hidden><i id="lvl"></i></div>
+    <div class="now" id="now" hidden></div>
+    <p class="hint" id="hint">השאר את המכשיר ליד הרמקול. המסך יישאר דלוק בזמן ההקשבה. כל הזיהוי קורה במכשיר שלך, שום הקלטה לא נשלחת לשום מקום.</p>
+  </section>
+
+  <section class="recap" id="recap">
+    <h2 id="rTitle">בזמן שלא היית</h2>
+    <p class="tag" id="rTag">דוגמה: כך ייראה הסיכום אחרי הפסקה</p>
+    <p class="headline" id="headline"></p>
+    <div id="timeline"></div>
+    <ul class="hl" id="hl"></ul>
+    <p class="guess" id="guess"></p>
+    <div class="actions">
+      <button class="btn primary" id="copy">העתק כדי לשאול את Claude</button>
+      <span class="ok" id="copied" hidden>הועתק. הדבק בשיחה עם Claude.</span>
+    </div>
+    <div id="manualBox" hidden>
+      <p class="err" style="margin-top:12px">ההעתקה האוטומטית לא עבדה. הטקסט מסומן למטה: לחץ Ctrl+C (או לחיצה ארוכה ← העתק בטלפון).</p>
+      <textarea id="copyText" readonly></textarea>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-audio@0.10.14";
+const MODEL = "https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite";
+const $ = id => document.getElementById(id);
+
+// YAMNet class -> [key]. Each key has a Hebrew name, lane and minimum score.
+const K = {
+  speech:["דיבור","voice",.35], whisper:["לחישות","voice",.2], shout:["צעקות","voice",.2], scream:["צרחה","voice",.2],
+  laugh:["צחוק","voice",.2], cry:["בכי","voice",.2], gasp:["התנשפות","voice",.25], groan:["גניחה","voice",.25],
+  music:["מוזיקה","music",.3], sing:["שירה","music",.25],
+  gun:["יריות","action",.15], boom:["פיצוץ","action",.15], smash:["שבירה","action",.2], hit:["מכות","action",.25],
+  skid:["חריקת צמיגים","action",.2], siren:["סירנה","action",.2], alarm:["אזעקה","action",.25], fireworks:["זיקוקים","action",.2],
+  car:["מכונית/מנוע","amb",.25], heli:["מסוק","amb",.2], plane:["מטוס","amb",.2], train:["רכבת","amb",.2],
+  door:["דלת","amb",.25], knock:["דפיקות","amb",.25], bell:["פעמון","amb",.25], steps:["צעדים","amb",.25],
+  phone:["טלפון מצלצל","amb",.2], dog:["כלב","amb",.2], cat:["חתול","amb",.2], horse:["סוס","amb",.2], bird:["ציפורים","amb",.2],
+  thunder:["רעם/סערה","amb",.2], rain:["גשם","amb",.25], wind:["רוח","amb",.3], fire:["אש","amb",.25], water:["מים/ים","amb",.25],
+  crowd:["קהל ומחיאות כפיים","amb",.2], heart:["דופק לב","amb",.2], clock:["תקתוק שעון","amb",.25], silence:["שקט","amb",.4]
+};
+const MAP = {};
+const add = (key, names) => names.split("|").forEach(n => MAP[n] = key);
+add("speech","Speech|Conversation|Narration, monologue|Male speech, man speaking|Female speech, woman speaking|Child speech, kid speaking|Speech synthesizer|Babbling");
+add("whisper","Whispering"); add("shout","Shout|Yell|Children shouting|Battle cry"); add("scream","Screaming");
+add("laugh","Laughter|Belly laugh|Giggle|Chuckle, chortle|Snicker|Baby laughter"); add("cry","Crying, sobbing|Baby cry, infant cry|Whimper|Wail, moan");
+add("gasp","Gasp|Pant"); add("groan","Groan|Grunt");
+add("sing","Singing|Choir|Child singing|Vocal music|Male singing|Female singing|Rapping|Humming");
+add("gun","Gunshot, gunfire|Machine gun|Artillery fire|Cap gun|Fusillade"); add("boom","Explosion|Boom");
+add("smash","Smash, crash|Breaking|Shatter|Glass"); add("hit","Slap, smack|Whack, thwack|Thump, thud");
+add("skid","Skidding|Tire squeal"); add("siren","Siren|Police car (siren)|Ambulance (siren)|Fire engine, fire truck (siren)|Civil defense siren|Emergency vehicle");
+add("alarm","Alarm|Car alarm|Fire alarm|Smoke detector, smoke alarm|Buzzer"); add("fireworks","Fireworks|Firecracker");
+add("car","Car|Car passing by|Vehicle|Engine|Accelerating, revving, vroom|Motor vehicle (road)|Engine starting|Motorcycle|Race car, auto racing|Vehicle horn, car horn, honking");
+add("heli","Helicopter"); add("plane","Aircraft|Aircraft engine|Jet engine|Fixed-wing aircraft, airplane"); add("train","Train|Train whistle|Train horn|Railroad car, train wagon|Subway, metro, underground");
+add("door","Door|Slam|Sliding door|Cupboard open or close"); add("knock","Knock"); add("bell","Doorbell|Ding-dong|Church bell|Bell");
+add("steps","Walk, footsteps|Run|Shuffle"); add("phone","Telephone|Telephone bell ringing|Ringtone|Telephone dialing, DTMF");
+add("dog","Dog|Bark|Howl|Growling|Canidae, dogs, wolves|Yip|Bow-wow"); add("cat","Cat|Meow|Purr|Hiss"); add("horse","Horse|Clip-clop|Neigh, whinny");
+add("bird","Bird|Bird vocalization, bird call, bird song|Chirp, tweet|Crow|Caw|Owl");
+add("thunder","Thunder|Thunderstorm"); add("rain","Rain|Raindrop|Rain on surface"); add("wind","Wind|Rustling leaves");
+add("fire","Fire|Crackle"); add("water","Water|Ocean|Waves, surf|Stream|Splash, splatter");
+add("crowd","Applause|Cheering|Crowd|Clapping|Hubbub, speech noise, speech babble"); add("heart","Heart sounds, heartbeat"); add("clock","Clock|Tick|Tick-tock"); add("silence","Silence");
+const MOOD = {"Happy music":"שמחה","Sad music":"עצובה","Tender music":"רכה","Exciting music":"סוחפת","Angry music":"כועסת","Scary music":"מפחידה ומותחת","Funny music":"מצחיקה"};
+const MUSIC_RE = /music|Musical instrument|Orchestra|Piano|Guitar|Violin|Drum|Strings|Synthesizer|Brass|Cello|Flute|Choir|Soundtrack|Theme/i;
+const LANES = [["voice","קולות"],["music","מוזיקה"],["action","אקשן"],["amb","רקע"]];
+const COLOR = {voice:"var(--voice)",music:"var(--music)",action:"var(--action)",amb:"var(--amb)"};
+
+const fmt = s => String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0");
+const esc = s => String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+// ---------- recap from a list of seconds: [{t, hits:{key:score}, mood:{he:score}}] ----------
+function segments(secs){
+  const out = [];
+  for (const key in K){
+    let cur = null;
+    for (const s of secs){
+      if (s.hits[key] !== undefined){
+        if (cur && s.t - cur.end <= 3){ cur.end = s.t + 1; cur.n++; cur.peak = Math.max(cur.peak, s.hits[key]); }
+        else { cur = {key, start:s.t, end:s.t+1, n:1, peak:s.hits[key]}; out.push(cur); }
+      }
+    }
+  }
+  return out.filter(g => K[g.key][1] === "action" || g.key === "scream" || g.n >= 2);
+}
+
+function analyse(secs, total){
+  const segs = segments(secs);
+  const share = key => secs.filter(s => s.hits[key] !== undefined).length / Math.max(1, total);
+  const moods = {};
+  secs.forEach(s => { for (const m in s.mood) moods[m] = (moods[m]||0) + s.mood[m]; });
+  const topMood = Object.entries(moods).sort((a,b)=>b[1]-a[1]).filter(([,v])=>v>.6).slice(0,2).map(([m])=>m);
+  const has = k => segs.some(g => g.key === k);
+  const main = [["speech","דיבור"],["music","מוזיקה"],["silence","שקט"]].map(([k,he])=>[he,Math.round(share(k)*100)]).filter(([,p])=>p>=10).sort((a,b)=>b[1]-a[1]);
+  const headline = `לא היית ${fmt(total)} דקות.` + (main.length ? " רוב הזמן נשמע " + main.map(([he,p])=>`${he} (${p}%)`).join(", ") + "." : " כמעט לא נקלט שום צליל.");
+
+  const hl = segs.filter(g => K[g.key][1] !== "music" && g.key !== "speech" && g.key !== "silence")
+    .sort((a,b)=>a.start-b.start).slice(0,10)
+    .map(g => ({t:g.start, text: K[g.key][0] + (g.n > 2 ? ` (${g.end-g.start} שניות)` : "")}));
+  segs.filter(g => g.key === "music" && g.n >= 5).slice(0,3).forEach(g => {
+    const m = {}; secs.filter(s=>s.t>=g.start&&s.t<g.end).forEach(s=>{for(const k in s.mood)m[k]=(m[k]||0)+s.mood[k];});
+    const best = Object.entries(m).sort((a,b)=>b[1]-a[1])[0];
+    hl.push({t:g.start, text:`מוזיקה${best && best[1]>.4 ? " " + best[0] : ""} עד ${fmt(g.end)}`});
+  });
+  hl.sort((a,b)=>a.t-b.t);
+  for (let i = hl.length-1; i > 0; i--) if (hl[i].t - hl[i-1].t <= 2 && !hl[i].text.startsWith("מוזיקה") && !hl[i-1].text.startsWith("מוזיקה")) { hl[i-1].text += ", " + hl[i].text; hl.splice(i,1); }
+
+  const g = [];
+  if (has("gun") || has("boom")) g.push("נשמע כמו סצנת אקשן או קרב" + (has("scream") ? ", עם צרחות" : "") + ".");
+  else if (has("hit") || (has("shout") && has("smash"))) g.push("נשמע כמו ויכוח שהסלים או קטטה.");
+  if ((has("skid") || has("siren")) && has("car")) g.push("כנראה מרדף או נסיעה מהירה.");
+  else if (has("siren")) g.push("הגיעו כוחות הצלה או משטרה.");
+  if (topMood.includes("מפחידה ומותחת") && !has("gun")) g.push(has("scream") ? "נראה שהייתה סצנה מפחידה." : "המוזיקה בנתה מתח, כנראה משהו עומד לקרות.");
+  if (has("cry") || topMood.includes("עצובה")) g.push("היה רגע עצוב או רגשי.");
+  if (has("laugh")) g.push("היה רגע מצחיק.");
+  if (topMood.includes("רכה") && !has("gun")) g.push("ייתכן שהייתה סצנה רומנטית או רכה.");
+  if (has("phone")) g.push("מישהו קיבל טלפון.");
+  if (has("knock") || has("bell")) g.push("מישהו הגיע לדלת.");
+  if (has("crowd")) g.push("הייתה סצנה עם קהל.");
+  if (has("thunder") || has("rain")) g.push("מזג אוויר סוער ברקע.");
+  if (!g.length) g.push(share("speech") > .5 ? "בעיקר שיחה, בלי אירועים קוליים בולטים. כנראה סצנת דיאלוג." : share("music") > .5 ? "בעיקר מוזיקה, כנראה מונטאז' או מעבר בין סצנות." : "לא נשמע משהו דרמטי.");
+
+  return {segs, headline, hl, guess: "הניחוש שלי: " + g.join(" "), total};
+}
+
+function render(r, isDemo){
+  $("rTag").textContent = isDemo ? "דוגמה: כך ייראה הסיכום אחרי הפסקה" : "סיכום ההפסקה שלך";
+  $("headline").textContent = r.headline;
+  const T = Math.max(1, r.total);
+  $("timeline").innerHTML = LANES.map(([lane, he]) => {
+    const segs = r.segs.filter(g => K[g.key][1] === lane);
+    if (!segs.length) return "";
+    return `<div class="tl"><span class="ln">${he}</span><div class="lane">` + segs.map(g => {
+      const a = g.start/T*100, w = Math.max((g.end-g.start)/T*100, .8);
+      const label = K[g.key][0];
+      return `<div class="seg" title="${esc(fmt(g.start)+" "+label)}" style="inset-inline-start:${a}%;width:${w}%;background:${COLOR[lane]}">${w > 9 ? esc(label) : ""}</div>`;
+    }).join("") + `</div></div>`;
+  }).join("") + `<div class="axis-wrap"><span class="ln">קולות</span><div class="axis"><span>00:00</span><span>${fmt(T/2)}</span><span>${fmt(T)}</span></div></div>`;
+  $("hl").innerHTML = r.hl.map(h => `<li><b>${fmt(h.t)}</b><span>${esc(h.text)}</span></li>`).join("") || "<li>אין אירועים בולטים.</li>";
+  $("guess").textContent = r.guess;
+  $("copied").hidden = true; $("manualBox").hidden = true;
+  lastText = [r.headline, ...r.hl.map(h => fmt(h.t)+" "+h.text), r.guess].join("\n");
+}
+let lastText = "";
+
+// demo so the first screen shows a result
+(function demo(){
+  const secs = [];
+  for (let t=0; t<200; t++){
+    const h = {}, m = {};
+    if (t<70 || (t>150 && t<190)) h.speech = .8;
+    if (t>=60 && t<150){ h.music = .7; m[t<120 ? "מפחידה ומותחת" : "סוחפת"] = .5; }
+    if (t===118 || t===119 || t===121) h.gun = .6;
+    if (t===122) h.scream = .5;
+    if (t>=126 && t<140) { h.car = .5; if (t<131) h.skid = .4; }
+    if (t>=132 && t<145) h.siren = .5;
+    if (t===40) h.door = .5; if (t===41) h.door = .5;
+    secs.push({t, hits:h, mood:m});
+  }
+  render(analyse(secs, 200), true);
+})();
+
+$("copy").addEventListener("click", async () => {
+  const movie = $("movie").value.trim();
+  const text = "יצאתי באמצע " + (movie ? "הסרט \"" + movie + "\"" : "סרט") + ". זה מה שהאפליקציה שמעה:\n" + lastText + "\nמה לדעתך קרה?";
+  const box = $("copyText");
+  box.value = text;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {}
+  if (!ok) {                       // older API, works where navigator.clipboard is missing or blocked
+    $("manualBox").hidden = false;
+    box.focus(); box.select();
+    try { ok = document.execCommand("copy"); } catch {}
+  }
+  $("copied").hidden = !ok;
+  $("manualBox").hidden = ok;
+  if (!ok) { box.focus(); box.select(); }
+});
+
+// ---------- classifier ----------
+let classifier = null;
+try {
+  const { FilesetResolver, AudioClassifier } = await import(MP + "/audio_bundle.mjs");
+  const files = await FilesetResolver.forAudioTasks(MP + "/wasm");
+  classifier = await AudioClassifier.createFromOptions(files, { baseOptions:{ modelAssetPath: MODEL }, maxResults: 20, scoreThreshold: .08 });
+  $("mic").disabled = false;
+  $("status").textContent = "יוצא להפסקה? לחץ כאן";
+} catch (e) {
+  console.error(e);
+  $("status").textContent = "לא הצלחתי לטעון את מזהה הצלילים. בדוק חיבור לאינטרנט ורענן.";
+}
+
+// ---------- listening ----------
+let ctx, stream, node, src, buf = [], bufLen = 0, secs = [], t0 = 0, tick, wake, running = false;
+
+function classifyChunk(samples, rate){
+  const res = classifier.classify(samples, rate);
+  const hits = {}, mood = {};
+  for (const r of res) for (const c of (r.classifications[0]?.categories || [])){
+    const name = c.categoryName || c.displayName, sc = c.score;
+    if (MOOD[name]) mood[MOOD[name]] = Math.max(mood[MOOD[name]]||0, sc);
+    let key = MAP[name];
+    if (!key && MUSIC_RE.test(name) && !MOOD[name]) key = "music";
+    if (key && sc >= K[key][2]) hits[key] = Math.max(hits[key]||0, sc);
+  }
+  return {hits, mood};
+}
+
+function showNow(hits){
+  const now = Object.entries(hits).sort((a,b)=>b[1]-a[1]).slice(0,4);
+  $("now").innerHTML = now.map(([k]) => `<span class="chip" style="background:${COLOR[K[k][1]]}">${esc(K[k][0])}</span>`).join("");
+}
+
+async function start(){
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw {name:"NoApi"};
+    stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+  } catch (e) {
+    const n = e && e.name;
+    $("status").textContent =
+      n === "NoApi" ? "הדפדפן או המקום שבו הקובץ נפתח לא מאפשרים מיקרופון. פתח את הקובץ ב-Chrome או Edge." :
+      n === "NotAllowedError" || n === "SecurityError" ? "הגישה למיקרופון נחסמה. לחץ על סמל המנעול או ההגדרות ליד שורת הכתובת, אפשר מיקרופון ורענן." :
+      n === "NotFoundError" ? "לא נמצא מיקרופון במכשיר." :
+      n === "NotReadableError" ? "המיקרופון תפוס על ידי תוכנה אחרת (זום, וואטסאפ וכו'). סגור אותה ונסה שוב." :
+      "המיקרופון לא נפתח (" + (n || "שגיאה") + ").";
+    return;
+  }
+  ctx = new AudioContext();
+  await ctx.resume();
+  src = ctx.createMediaStreamSource(stream);
+  node = ctx.createScriptProcessor(4096, 1, 1);
+  const rate = ctx.sampleRate;
+  buf = []; bufLen = 0; secs = []; t0 = Date.now(); running = true;
+  node.onaudioprocess = ev => {
+    const d = ev.inputBuffer.getChannelData(0);
+    let sum = 0; for (let i=0;i<d.length;i+=8) sum += d[i]*d[i];
+    $("lvl").style.width = Math.min(100, Math.sqrt(sum/(d.length/8))*400) + "%";
+    buf.push(new Float32Array(d)); bufLen += d.length;
+    if (bufLen >= rate){
+      const chunk = new Float32Array(bufLen); let o = 0; for (const b of buf){ chunk.set(b,o); o += b.length; }
+      buf = []; bufLen = 0;
+      const t = secs.length;
+      try { const r = classifyChunk(chunk, rate); secs.push({t, ...r}); showNow(r.hits); } catch (e) { console.error(e); secs.push({t, hits:{}, mood:{}}); }
+    }
+  };
+  src.connect(node); node.connect(ctx.destination);
+  try { wake = await navigator.wakeLock?.request("screen"); } catch {}
+  $("mic").classList.add("on"); $("mic").setAttribute("aria-label","חזרתי, סכם");
+  $("status").textContent = "מקשיב… לחץ כשחזרת";
+  $("timer").hidden = $("meter").hidden = $("now").hidden = false;
+  clearInterval(tick); tick = setInterval(()=>{ $("timer").textContent = fmt((Date.now()-t0)/1000); }, 500);
+}
+
+function stop(){
+  running = false; clearInterval(tick);
+  try { node.disconnect(); src.disconnect(); stream.getTracks().forEach(t=>t.stop()); ctx.close(); } catch {}
+  try { wake?.release(); } catch {}
+  $("mic").classList.remove("on"); $("mic").setAttribute("aria-label","התחל להקשיב");
+  $("status").textContent = "יוצא שוב? לחץ כאן";
+  $("timer").hidden = $("meter").hidden = $("now").hidden = true;
+  const r = analyse(secs, Math.max(secs.length, 1));
+  render(r, false);
+  $("recap").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+$("mic").addEventListener("click", () => running ? stop() : start());
+document.addEventListener("visibilitychange", async () => { if (running && document.visibilityState === "visible") { try { wake = await navigator.wakeLock?.request("screen"); } catch {} } });
+window.__test = { analyse, render, get secs(){ return secs; } };
+</script>
+</body>
+</html>
